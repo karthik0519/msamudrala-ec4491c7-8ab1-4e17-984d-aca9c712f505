@@ -64,3 +64,6 @@ BONUS_FEATURES_COMPLETE.md
 !ARCHITECTURE.md
 !DATA_MODEL.md
 !API_TESTING_GUIDE.md
+
+# Exclude .kiro specs and internal files
+.kiro/
