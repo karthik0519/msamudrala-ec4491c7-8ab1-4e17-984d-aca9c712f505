@@ -1,0 +1,163 @@
+<!-- Header -->
+<header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-30 transition-colors">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary-600 to-primary-800 dark:from-primary-400 dark:to-primary-600 bg-clip-text text-transparent">
+          Task Management
+        </h1>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1" *ngIf="currentUser">
+          Welcome, <span class="font-medium">{{ currentUser.name }}</span>
+          <span class="badge badge-primary ml-2">{{ currentUser.role?.name || 'User' }}</span>
+        </p>
+      </div>
+      
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Dark Mode Toggle -->
+        <button 
+          (click)="toggleDarkMode()" 
+          class="btn btn-ghost p-2 sm:p-3"
+          title="Toggle dark mode (Ctrl+Shift+D)"
+          aria-label="Toggle dark mode"
+        >
+          <svg *ngIf="!isDarkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg *ngIf="isDarkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+        
+        <!-- New Task Button -->
+        <button 
+          (click)="toggleTaskForm()" 
+          class="btn btn-primary text-sm sm:text-base"
+          title="Create new task (Ctrl+N)"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden sm:inline">New Task</span>
+        </button>
+        
+        <!-- Logout -->
+        <button (click)="logout()" class="btn btn-ghost text-sm sm:text-base">
+          <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex items-center justify-center py-12">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      <span class="ml-3 text-gray-600 dark:text-gray-400">Loading tasks...</span>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="card bg-danger-50 dark:bg-danger-900 border-danger-200 dark:border-danger-700 mb-6 animate-slide-down">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <svg class="w-6 h-6 text-danger-600 dark:text-danger-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-danger-800 dark:text-danger-200">{{ error }}</span>
+        </div>
+        <button (click)="taskStateService.clearError()" class="btn btn-ghost p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div *ngIf="!loading && tasks.length > 0" class="mb-8 animate-fade-in">
+      <app-task-chart [tasks]="tasks"></app-task-chart>
+    </div>
+
+    <!-- Task List Section -->
+    <div *ngIf="!loading" class="animate-slide-up">
+      <app-task-list
+        [tasks]="tasks"
+        (taskUpdated)="onTaskUpdated($event)"
+        (taskDeleted)="onTaskDeleted($event)"
+        (filterChange)="onFilterChange($event)"
+      ></app-task-list>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && tasks.length === 0" class="text-center py-16 animate-fade-in">
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-primary-100 dark:bg-primary-900 mb-6">
+        <svg class="w-12 h-12 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">No tasks yet</h3>
+      <p class="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
+        Get started by creating your first task. Use the button above or press <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded text-sm">Ctrl+N</kbd>
+      </p>
+      <button (click)="toggleTaskForm()" class="btn btn-primary">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Create Your First Task
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- Task Form Modal -->
+<div *ngIf="showTaskForm" class="modal-overlay" (click)="showTaskForm = false">
+  <div class="modal-content p-6" (click)="$event.stopPropagation()">
+    <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Create New Task</h2>
+      <button 
+        (click)="showTaskForm = false" 
+        class="btn btn-ghost p-2"
+        aria-label="Close modal"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <app-task-form
+      (taskCreated)="onTaskCreated($event)"
+      (cancel)="showTaskForm = false"
+    ></app-task-form>
+  </div>
+</div>
+
+<!-- Keyboard Shortcuts Hint -->
+<div class="fixed bottom-4 right-4 hidden lg:block z-20">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 text-xs text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 transition-colors">
+    <div class="font-semibold mb-2 text-gray-900 dark:text-gray-100">⌨️ Keyboard Shortcuts</div>
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between gap-4">
+        <span>New Task</span>
+        <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">Ctrl+N</kbd>
+      </div>
+      <div class="flex items-center justify-between gap-4">
+        <span>Dark Mode</span>
+        <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">Ctrl+Shift+D</kbd>
+      </div>
+      <div class="flex items-center justify-between gap-4">
+        <span>Close Modal</span>
+        <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono">Esc</kbd>
+      </div>
+    </div>
+  </div>
+</div>

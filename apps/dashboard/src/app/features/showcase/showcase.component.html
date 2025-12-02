@@ -1,0 +1,309 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
+  <!-- Header -->
+  <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-3xl font-bold bg-gradient-to-r from-primary-600 to-primary-800 dark:from-primary-400 dark:to-primary-600 bg-clip-text text-transparent">
+            Component Showcase
+          </h1>
+          <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            Explore all available UI components and styles
+          </p>
+        </div>
+        <button 
+          (click)="toggleDarkMode()" 
+          class="btn btn-ghost p-3"
+          title="Toggle dark mode"
+        >
+          <svg *ngIf="!isDarkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg *ngIf="isDarkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="space-y-12">
+      
+      <!-- Buttons Section -->
+      <section class="card">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Buttons</h2>
+        
+        <div class="space-y-6">
+          <!-- Button Variants -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Variants</h3>
+            <div class="flex flex-wrap gap-3">
+              <button class="btn btn-primary">Primary</button>
+              <button class="btn btn-secondary">Secondary</button>
+              <button class="btn btn-success">Success</button>
+              <button class="btn btn-danger">Danger</button>
+              <button class="btn btn-ghost">Ghost</button>
+            </div>
+          </div>
+
+          <!-- Button Sizes -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Sizes</h3>
+            <div class="flex flex-wrap items-center gap-3">
+              <button class="btn btn-primary btn-sm">Small</button>
+              <button class="btn btn-primary">Default</button>
+              <button class="btn btn-primary btn-lg">Large</button>
+            </div>
+          </div>
+
+          <!-- Button States -->
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">States</h3>
+            <div class="flex flex-wrap gap-3">
+              <button class="btn btn-primary" disabled>Disabled</button>
+              <button class="btn btn-primary">
+                <svg class="spinner spinner-sm"></svg>
+                Loading
+              </button>
+              <button class="btn btn-primary">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                With Icon
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cards Section -->
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Cards</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="card">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Basic Card</h3>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">
+              This is a basic card with default styling.
+            </p>
+          </div>
+
+          <div class="card-hover">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Hoverable Card</h3>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">
+              This card has hover effects.
+            </p>
+          </div>
+
+          <div class="card-elevated">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Elevated Card</h3>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">
+              This card has more shadow.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Badges Section -->
+      <section class="card">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Badges</h2>
+        
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Variants</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="badge badge-primary">Primary</span>
+              <span class="badge badge-success">Success</span>
+              <span class="badge badge-warning">Warning</span>
+              <span class="badge badge-danger">Danger</span>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Sizes</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge badge-primary badge-sm">Small</span>
+              <span class="badge badge-primary">Default</span>
+              <span class="badge badge-primary badge-lg">Large</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Form Inputs Section -->
+      <section class="card">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Form Inputs</h2>
+        
+        <div class="space-y-4 max-w-md">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Text Input
+            </label>
+            <input type="text" class="input" placeholder="Enter text" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Textarea
+            </label>
+            <textarea class="textarea" rows="3" placeholder="Enter description"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Select
+            </label>
+            <select class="select">
+              <option>Option 1</option>
+              <option>Option 2</option>
+              <option>Option 3</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Error State
+            </label>
+            <input type="text" class="input input-error" value="Invalid input" />
+            <p class="text-red-500 dark:text-red-400 text-xs mt-1">This field has an error</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Success State
+            </label>
+            <input type="text" class="input input-success" value="Valid input" />
+            <p class="text-green-500 dark:text-green-400 text-xs mt-1">This field is valid</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Alerts Section -->
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Alerts</h2>
+        
+        <div class="alert alert-info">
+          <p class="font-medium">Information</p>
+          <p class="text-sm">This is an informational message.</p>
+        </div>
+
+        <div class="alert alert-success">
+          <p class="font-medium">Success</p>
+          <p class="text-sm">Your action was completed successfully.</p>
+        </div>
+
+        <div class="alert alert-warning">
+          <p class="font-medium">Warning</p>
+          <p class="text-sm">Please review this important information.</p>
+        </div>
+
+        <div class="alert alert-error">
+          <p class="font-medium">Error</p>
+          <p class="text-sm">Something went wrong. Please try again.</p>
+        </div>
+      </section>
+
+      <!-- Loading States Section -->
+      <section class="card">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Loading States</h2>
+        
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Spinners</h3>
+            <div class="flex items-center gap-6">
+              <div class="text-center">
+                <div class="spinner spinner-sm mb-2"></div>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Small</p>
+              </div>
+              <div class="text-center">
+                <div class="spinner spinner-md mb-2"></div>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Medium</p>
+              </div>
+              <div class="text-center">
+                <div class="spinner spinner-lg mb-2"></div>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Large</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Skeleton Loading</h3>
+            <div class="space-y-3 max-w-md">
+              <div class="skeleton-title"></div>
+              <div class="skeleton-text"></div>
+              <div class="skeleton-text"></div>
+              <div class="skeleton-text w-3/4"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Animations Section -->
+      <section class="card">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Animations</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="card-compact animate-fade-in">
+            <p class="text-sm text-gray-600 dark:text-gray-400">Fade In</p>
+          </div>
+          <div class="card-compact animate-slide-up">
+            <p class="text-sm text-gray-600 dark:text-gray-400">Slide Up</p>
+          </div>
+          <div class="card-compact animate-slide-down">
+            <p class="text-sm text-gray-600 dark:text-gray-400">Slide Down</p>
+          </div>
+          <div class="card-compact animate-slide-in-right">
+            <p class="text-sm text-gray-600 dark:text-gray-400">Slide In Right</p>
+          </div>
+          <div class="card-compact animate-slide-in-left">
+            <p class="text-sm text-gray-600 dark:text-gray-400">Slide In Left</p>
+          </div>
+          <div class="card-compact animate-bounce-in">
+            <p class="text-sm text-gray-600 dark:text-gray-400">Bounce In</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Typography Section -->
+      <section class="card">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">Typography</h2>
+        
+        <div class="space-y-4">
+          <div>
+            <h1>Heading 1</h1>
+            <h2>Heading 2</h2>
+            <h3>Heading 3</h3>
+            <h4>Heading 4</h4>
+          </div>
+
+          <div>
+            <p class="text-gray-900 dark:text-gray-100">
+              This is regular body text. It adapts to dark mode automatically.
+            </p>
+            <p class="text-gray-600 dark:text-gray-400">
+              This is secondary text with reduced emphasis.
+            </p>
+            <p class="text-gray-500 dark:text-gray-500">
+              This is tertiary text for less important information.
+            </p>
+          </div>
+
+          <div>
+            <a href="#" class="text-primary-600 dark:text-primary-400 hover:underline">
+              This is a link
+            </a>
+          </div>
+
+          <div>
+            <p>Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>

@@ -1,0 +1,128 @@
+<div class="card">
+  <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+    {{ isEditMode ? 'Edit Task' : 'Create New Task' }}
+  </h3>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="mb-4 rounded-md bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 p-4">
+    <div class="flex">
+      <div class="ml-3">
+        <h3 class="text-sm font-medium text-red-800 dark:text-red-200">{{ errorMessage }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="space-y-4">
+    <!-- Title -->
+    <div>
+      <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        Title <span class="text-red-500 dark:text-red-400">*</span>
+      </label>
+      <input
+        id="title"
+        type="text"
+        formControlName="title"
+        class="input"
+        [class.border-red-500]="title?.invalid && title?.touched"
+        placeholder="Enter task title"
+      />
+      <div *ngIf="title?.invalid && title?.touched" class="text-red-500 dark:text-red-400 text-xs mt-1">
+        <span *ngIf="title?.errors?.['required']">Title is required</span>
+        <span *ngIf="title?.errors?.['maxlength']">Title must be less than 255 characters</span>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div>
+      <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        Description <span class="text-red-500 dark:text-red-400">*</span>
+      </label>
+      <textarea
+        id="description"
+        formControlName="description"
+        rows="4"
+        class="input"
+        [class.border-red-500]="description?.invalid && description?.touched"
+        placeholder="Enter task description"
+      ></textarea>
+      <div *ngIf="description?.invalid && description?.touched" class="text-red-500 dark:text-red-400 text-xs mt-1">
+        <span *ngIf="description?.errors?.['required']">Description is required</span>
+      </div>
+    </div>
+
+    <!-- Category and Priority Row -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Category -->
+      <div>
+        <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          Category <span class="text-red-500 dark:text-red-400">*</span>
+        </label>
+        <select
+          id="category"
+          formControlName="category"
+          class="input"
+        >
+          <option *ngFor="let cat of categoryOptions" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+
+      <!-- Priority -->
+      <div>
+        <label for="priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          Priority <span class="text-red-500 dark:text-red-400">*</span>
+        </label>
+        <select
+          id="priority"
+          formControlName="priority"
+          class="input"
+        >
+          <option *ngFor="let pri of priorityOptions" [value]="pri">
+            {{ pri | titlecase }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Status (only in edit mode) -->
+    <div *ngIf="isEditMode">
+      <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        Status
+      </label>
+      <select
+        id="status"
+        formControlName="status"
+        class="input"
+      >
+        <option value="todo">To Do</option>
+        <option value="in-progress">In Progress</option>
+        <option value="done">Done</option>
+      </select>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex justify-end space-x-3 pt-4">
+      <button
+        type="button"
+        (click)="onCancel()"
+        class="btn btn-secondary"
+        [disabled]="loading"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="taskForm.invalid || loading"
+      >
+        <span *ngIf="!loading">{{ isEditMode ? 'Update' : 'Create' }} Task</span>
+        <span *ngIf="loading" class="flex items-center">
+          <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          {{ isEditMode ? 'Updating' : 'Creating' }}...
+        </span>
+      </button>
+    </div>
+  </form>
+</div>

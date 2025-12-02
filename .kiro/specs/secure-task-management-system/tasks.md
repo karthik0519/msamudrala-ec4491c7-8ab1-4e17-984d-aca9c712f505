@@ -1,0 +1,442 @@
+# Implementation Plan
+
+- [x] 1. Initialize NX monorepo and project structure
+  - Create NX workspace with Angular and NestJS presets
+  - Generate backend application under apps/api
+  - Generate frontend application under apps/dashboard
+  - Generate shared libraries: libs/data and libs/auth
+  - Configure TypeScript paths for library imports
+  - Set up basic project configuration files
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
+
+- [ ] 2. Set up shared data models and DTOs
+  - [x] 2.1 Create TypeScript interfaces in libs/data
+    - Define IUser, IOrganization, IRole, IPermission, ITask interfaces
+    - Define IAuditLog interface
+    - Create enum types for role names, task status, category, priority
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+  - [x] 2.2 Create DTOs for API requests and responses
+    - Define CreateTaskDto, UpdateTaskDto, LoginDto, AuthResponseDto
+    - Define CreateUserDto, UpdateUserDto
+    - Define query DTOs for filtering and pagination
+    - _Requirements: 5.1, 7.1, 3.1_
+  - [x] 2.3 Write property test for data model validation
+    - **Property 1: Data model completeness**
+    - **Property 5: Task model completeness**
+    - **Validates: Requirements 2.1, 2.5**
+
+- [ ] 3. Configure backend database and TypeORM
+  - [x] 3.1 Set up database configuration module
+    - Install TypeORM, database driver (pg or sqlite3)
+    - Create database configuration service
+    - Configure connection options with environment variables
+    - _Requirements: 2.6_
+  - [x] 3.2 Create TypeORM entities
+    - Implement User entity with relationships
+    - Implement Organization entity with self-referential parent relationship
+    - Implement Role entity
+    - Implement Permission entity with role relationship
+    - Implement Task entity with user and organization relationships
+    - Implement AuditLog entity
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+  - [x] 3.3 Create database migrations
+    - Generate initial migration for all entities
+    - Add indexes for frequently queried fields
+    - Set up foreign key constraints
+    - _Requirements: 2.6_
+  - [x] 3.4 Write property tests for referential integrity
+    - **Property 2: Organization hierarchy validity**
+    - **Property 4: Permission association integrity**
+    - **Property 6: Referential integrity enforcement**
+    - **Validates: Requirements 2.2, 2.4, 2.6**
+
+- [ ] 4. Implement authentication system
+  - [x] 4.1 Create authentication module and service
+    - Install @nestjs/jwt, @nestjs/passport, bcrypt
+    - Implement AuthService with login method
+    - Implement password hashing and comparison
+    - Implement JWT token generation
+    - _Requirements: 3.1, 3.2_
+  - [x] 4.2 Implement JWT strategy and guards
+    - Create JwtStrategy for token validation
+    - Create JwtAuthGuard for protecting routes
+    - Configure JWT module with secret and expiration
+    - _Requirements: 3.3, 3.4_
+  - [x] 4.3 Create authentication controller
+    - Implement POST /auth/login endpoint
+    - Add request validation with class-validator
+    - Return JWT token and user data on success
+    - _Requirements: 3.1, 3.2_
+  - [x] 4.4 Write property tests for authentication
+    - **Property 7: Valid credentials produce tokens**
+    - **Property 8: Invalid credentials are rejected**
+    - **Property 9: Protected endpoints require valid tokens**
+    - **Property 10: Invalid tokens are rejected**
+    - **Validates: Requirements 3.1, 3.2, 3.3, 3.4**
+
+- [ ] 5. Implement RBAC system in shared auth library
+  - [x] 5.1 Create RBAC utility functions
+    - Implement permission checking logic in libs/auth
+    - Implement organizational scope checking
+    - Implement role inheritance logic (Owner > Admin > Viewer)
+    - Create helper functions for getting accessible organizations
+    - _Requirements: 4.1, 4.2, 4.3_
+  - [x] 5.2 Create custom decorators and guards
+    - Implement @Roles decorator for role-based access
+    - Implement @RequirePermission decorator
+    - Create RolesGuard that uses RBAC utilities
+    - Integrate with JWT authentication
+    - _Requirements: 4.1, 4.5_
+  - [x] 5.3 Write property tests for RBAC logic
+    - **Property 11: Permission verification for actions**
+    - **Property 12: Multi-factor permission checking**
+    - **Property 13: Role inheritance hierarchy**
+    - **Validates: Requirements 4.1, 4.2, 4.3**
+
+- [ ] 6. Implement users and organizations modules
+  - [x] 6.1 Create users module with service and repository
+    - Implement UsersService with CRUD operations
+    - Add methods for finding users by email
+    - Implement user creation with password hashing
+    - _Requirements: 2.1_
+  - [x] 6.2 Create organizations module with service
+    - Implement OrganizationsService
+    - Add methods for hierarchy traversal
+    - Implement methods to get child organizations
+    - Implement methods to check if org is within scope
+    - _Requirements: 2.2, 4.2_
+  - [x] 6.3 Create roles and permissions seeding
+    - Create database seeder for initial roles (Owner, Admin, Viewer)
+    - Seed permissions for each role (create, read, update, delete on tasks)
+    - Implement role inheritance in permission seeding
+    - _Requirements: 2.3, 2.4, 4.3_
+  - [ ] 6.4 Write property tests for organizational hierarchy
+    - **Property 2: Organization hierarchy validity**
+    - **Validates: Requirements 2.2**
+
+- [ ] 7. Implement audit logging system
+  - [x] 7.1 Create audit module and service
+    - Implement AuditService with log creation method
+    - Add method to query audit logs with filtering
+    - Configure logging to console and/or file
+    - _Requirements: 9.3, 9.4_
+  - [x] 7.2 Create audit logging interceptor
+    - Implement NestJS interceptor to capture requests
+    - Extract user, action, resource information
+    - Call AuditService to create log entries
+    - _Requirements: 9.3_
+  - [x] 7.3 Create audit log controller
+    - Implement GET /audit-log endpoint
+    - Apply RolesGuard to restrict access to Owner/Admin
+    - Add filtering and pagination support
+    - _Requirements: 9.1, 9.2_
+  - [ ] 7.4 Write property tests for audit logging
+    - **Property 19: Comprehensive audit logging**
+    - **Property 24: Audit log access control**
+    - **Validates: Requirements 5.5, 7.5, 8.4, 9.1, 9.2, 9.3**
+
+- [ ] 8. Implement tasks module with RBAC
+  - [x] 8.1 Create tasks service with CRUD operations
+    - Implement TasksService with create, findAll, findOne, update, delete methods
+    - Integrate organizational scope filtering in findAll
+    - Implement role-based visibility logic
+    - Add validation for task fields
+    - _Requirements: 5.1, 5.3, 6.1, 7.1, 8.1_
+  - [x] 8.2 Implement task creation with authorization
+    - Add permission checking for create action
+    - Set task owner to authenticated user
+    - Associate task with user's organization
+    - Trigger audit log entry
+    - _Requirements: 5.1, 5.2, 5.4, 5.5_
+  - [x] 8.3 Implement task retrieval with filtering
+    - Apply role-based filtering (Viewer: own org, Admin: org + children, Owner: all)
+    - Implement query filters for status, category, priority
+    - Add sorting options
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 12.1, 12.2_
+  - [x] 8.4 Implement task update with authorization
+    - Add permission checking for update action
+    - Verify task is within user's organizational scope
+    - Validate updated fields
+    - Trigger audit log entry
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
+  - [x] 8.5 Implement task deletion with authorization
+    - Add permission checking for delete action
+    - Verify task is within user's organizational scope
+    - Ensure referential integrity
+    - Trigger audit log entry
+    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
+  - [ ] 8.6 Write property tests for task operations
+    - **Property 14: Task visibility filtering**
+    - **Property 15: Authorized task creation**
+    - **Property 16: Unauthorized actions are rejected**
+    - **Property 17: Task field validation**
+    - **Property 18: Task ownership assignment**
+    - **Property 20: Task update persistence**
+    - **Property 21: Organizational boundary enforcement**
+    - **Property 22: Task deletion removes entity**
+    - **Property 23: Deletion maintains referential integrity**
+    - **Validates: Requirements 4.4, 5.1, 5.2, 5.3, 5.4, 6.1, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 8.5**
+
+- [ ] 9. Create tasks controller with all endpoints
+  - [x] 9.1 Implement POST /tasks endpoint
+    - Apply JwtAuthGuard and RolesGuard
+    - Validate CreateTaskDto
+    - Call TasksService.create
+    - Return created task
+    - _Requirements: 5.1, 5.2_
+  - [x] 9.2 Implement GET /tasks endpoint
+    - Apply JwtAuthGuard
+    - Extract query parameters for filtering and sorting
+    - Call TasksService.findAll with user context
+    - Return filtered task list
+    - _Requirements: 6.1_
+  - [x] 9.3 Implement PUT /tasks/:id endpoint
+    - Apply JwtAuthGuard and RolesGuard
+    - Validate UpdateTaskDto
+    - Call TasksService.update
+    - Return updated task
+    - _Requirements: 7.1, 7.2_
+  - [x] 9.4 Implement DELETE /tasks/:id endpoint
+    - Apply JwtAuthGuard and RolesGuard
+    - Call TasksService.delete
+    - Return success response
+    - _Requirements: 8.1, 8.2_
+  - [x] 9.5 Write integration tests for task endpoints
+    - Test all endpoints with different role scenarios
+    - Test authorization failures
+    - Test validation errors
+    - Test organizational scope enforcement
+
+- [x] 10. Checkpoint - Ensure all backend tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 11. Set up Angular frontend application
+  - [x] 11.1 Configure TailwindCSS and styling
+    - Install and configure TailwindCSS
+    - Set up global styles
+    - Create theme configuration
+    - _Requirements: 11.5_
+  - [x] 11.2 Create core module with services
+    - Create AuthService for token management
+    - Create ApiService for HTTP communication
+    - Create StateService for application state
+    - Configure HttpClient with base URL
+    - _Requirements: 10.2, 10.4_
+  - [x] 11.3 Create HTTP interceptor for JWT
+    - Implement AuthInterceptor to add JWT to requests
+    - Handle 401 responses by redirecting to login
+    - _Requirements: 10.4, 10.5_
+  - [x] 11.4 Create authentication guard
+    - Implement AuthGuard to protect routes
+    - Check for valid token before allowing navigation
+    - Redirect to login if not authenticated
+    - _Requirements: 10.1_
+
+- [ ] 12. Implement authentication UI
+  - [x] 12.1 Create login component
+    - Build login form with email and password fields
+    - Add form validation
+    - Style with TailwindCSS
+    - _Requirements: 10.1_
+  - [x] 12.2 Implement login logic
+    - Call backend login endpoint on form submit
+    - Store JWT token in localStorage on success
+    - Display error message on failure
+    - Navigate to dashboard on success
+    - _Requirements: 10.2, 10.3_
+  - [ ] 12.3 Write property tests for authentication UI
+    - **Property 25: Token storage on successful login**
+    - **Property 26: Login error display**
+    - **Property 27: Token inclusion in API requests**
+    - **Property 28: Session expiration handling**
+    - **Validates: Requirements 10.2, 10.3, 10.4, 10.5**
+
+- [ ] 13. Create task service and state management
+  - [x] 13.1 Implement TaskService for API calls
+    - Create methods for getTasks, createTask, updateTask, deleteTask
+    - Handle API responses and errors
+    - _Requirements: 11.2, 11.3, 11.4_
+  - [x] 13.2 Implement task state management
+    - Create TaskStateService or use state management library
+    - Manage task list, loading states, errors
+    - Implement methods for adding, updating, removing tasks from state
+    - Handle optimistic updates
+    - _Requirements: 11.1, 11.2, 11.3, 11.4_
+  - [ ] 13.3 Write property tests for task state management
+    - **Property 29: Dashboard displays authorized tasks**
+    - **Property 30: Task creation flow**
+    - **Property 31: Task update flow**
+    - **Property 32: Task deletion flow**
+    - **Validates: Requirements 11.1, 11.2, 11.3, 11.4**
+
+- [ ] 14. Build task list component
+  - [x] 14.1 Create task list display
+    - Build component to display tasks in a list or grid
+    - Show task title, description, status, category, priority
+    - Add loading and empty states
+    - Make responsive for mobile and desktop
+    - _Requirements: 11.1, 11.5_
+  - [x] 14.2 Implement task filtering
+    - Add filter controls for status, category, priority
+    - Update displayed tasks based on active filters
+    - Persist filter preferences to localStorage
+    - _Requirements: 12.2, 12.4, 12.5_
+  - [x] 14.3 Implement task sorting
+    - Add sort controls for date, priority, title
+    - Update task order based on selected sort
+    - Persist sort preference to localStorage
+    - _Requirements: 12.1, 12.5_
+  - [ ] 14.4 Write property tests for filtering and sorting
+    - **Property 33: Sort order correctness**
+    - **Property 34: Filter correctness**
+    - **Property 35: Preference persistence**
+    - **Validates: Requirements 12.1, 12.2, 12.5**
+
+- [ ] 15. Build task form component
+  - [x] 15.1 Create task creation form
+    - Build form with fields for title, description, category, priority
+    - Add form validation
+    - Style with TailwindCSS
+    - _Requirements: 11.2_
+  - [x] 15.2 Implement task creation logic
+    - Call TaskService.createTask on form submit
+    - Update state with new task on success
+    - Display error message on failure
+    - Clear form after successful creation
+    - _Requirements: 11.2_
+  - [x] 15.3 Create task edit form
+    - Reuse form component for editing
+    - Pre-populate form with existing task data
+    - Call TaskService.updateTask on submit
+    - Update state with modified task on success
+    - _Requirements: 11.3_
+
+- [ ] 16. Implement task card component with actions
+  - [x] 16.1 Create task card display
+    - Build component to show individual task details
+    - Add edit and delete action buttons
+    - Show task metadata (owner, dates)
+    - Style with TailwindCSS
+    - _Requirements: 11.1_
+  - [x] 16.2 Implement task deletion
+    - Add confirmation dialog for delete action
+    - Call TaskService.deleteTask on confirmation
+    - Remove task from state on success
+    - Display error message on failure
+    - _Requirements: 11.4_
+
+- [ ] 17. Implement drag-and-drop functionality
+  - [ ] 17.1 Set up Angular CDK drag-drop
+    - Install @angular/cdk
+    - Configure drag-drop module
+    - _Requirements: 13.1, 13.2_
+  - [ ] 17.2 Implement task reordering via drag-drop
+    - Add drag-drop directives to task list
+    - Update task order on drop event
+    - Persist new order via API
+    - _Requirements: 13.1, 13.3_
+  - [ ] 17.3 Implement status change via drag-drop
+    - Create status columns (todo, in-progress, done)
+    - Allow dragging tasks between columns
+    - Update task status on drop
+    - Persist status change via API
+    - _Requirements: 13.2, 13.3_
+  - [ ] 17.4 Add error handling for drag-drop
+    - Implement rollback on API failure
+    - Display error message
+    - Restore previous state
+    - _Requirements: 13.5_
+  - [ ] 17.5 Write property tests for drag-drop
+    - **Property 36: Drag-drop reordering**
+    - **Property 37: Drag-drop status change**
+    - **Property 38: Drag-drop persistence**
+    - **Property 39: Drag-drop error rollback**
+    - **Validates: Requirements 13.1, 13.2, 13.3, 13.5**
+
+- [ ] 18. Implement routing and navigation
+  - [x] 18.1 Configure Angular routing
+    - Set up routes for login and dashboard
+    - Apply AuthGuard to dashboard route
+    - Configure route redirects
+    - _Requirements: 10.1_
+  - [x] 18.2 Create navigation component
+    - Build header/navbar with logout button
+    - Show current user information
+    - Add navigation links
+    - _Requirements: 11.1_
+
+- [ ] 19. Add error handling and user feedback
+  - [x] 19.1 Create error display components
+    - Build toast/notification component for errors
+    - Create error message service
+    - Style error states
+    - _Requirements: 10.3, 11.2, 11.3, 11.4_
+  - [x] 19.2 Implement loading states
+    - Add loading spinners for async operations
+    - Disable buttons during API calls
+    - Show skeleton loaders for content
+    - _Requirements: 11.2, 11.3, 11.4_
+
+- [ ] 20. Checkpoint - Ensure all frontend tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 21. Create comprehensive documentation
+  - [x] 21.1 Write README with setup instructions
+    - Document prerequisites (Node.js, npm, database)
+    - Provide step-by-step setup instructions
+    - Include commands for running backend and frontend
+    - Document environment variable configuration
+    - _Requirements: 16.1, 16.2_
+  - [x] 21.2 Document architecture and design
+    - Explain NX monorepo structure
+    - Describe shared libraries and their purpose
+    - Include architecture diagrams
+    - Document technology choices and rationale
+    - _Requirements: 16.3_
+  - [x] 21.3 Create data model documentation
+    - Document all entities and their relationships
+    - Include entity relationship diagram
+    - Explain organizational hierarchy
+    - Document role and permission structure
+    - _Requirements: 16.4, 16.5_
+  - [x] 21.4 Write API documentation
+    - Document all endpoints with descriptions
+    - Provide sample request and response examples
+    - Document authentication requirements
+    - Include error response formats
+    - _Requirements: 16.6_
+
+- [ ] 22. Create database seeding script
+  - [x] 22.1 Implement seed data generator
+    - Create script to seed initial roles and permissions
+    - Generate sample organizations (2-level hierarchy)
+    - Create sample users with different roles
+    - Generate sample tasks for testing
+    - _Requirements: 2.2, 2.3, 2.4_
+  - [x] 22.2 Add seed command to package.json
+    - Create npm script to run seeder
+    - Document seeding process in README
+    - _Requirements: 16.1_
+
+- [ ] 23. Final integration and testing
+  - [ ] 23.1 Test complete user workflows
+    - Test login → create task → edit → delete flow
+    - Test role-based access with different users
+    - Test organizational scope filtering
+    - Test drag-and-drop functionality
+    - _Requirements: All_
+  - [ ] 23.2 Test error scenarios
+    - Test authentication failures
+    - Test authorization denials
+    - Test validation errors
+    - Test network failures
+    - _Requirements: 3.2, 3.4, 5.2, 7.2, 8.2_
+  - [ ] 23.3 Verify responsive design
+    - Test on mobile devices
+    - Test on tablets
+    - Test on desktop
+    - Verify all features work across screen sizes
+    - _Requirements: 11.5_
+
+- [ ] 24. Final checkpoint - Complete system verification
+  - Ensure all tests pass, ask the user if questions arise.

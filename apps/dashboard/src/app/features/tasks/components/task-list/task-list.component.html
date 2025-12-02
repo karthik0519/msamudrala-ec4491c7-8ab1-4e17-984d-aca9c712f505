@@ -1,0 +1,125 @@
+<div class="space-y-6">
+  <!-- Filters -->
+  <div class="card">
+    <div class="flex flex-wrap gap-4 items-end">
+      <!-- Status Filter -->
+      <div class="flex-1 min-w-[150px]">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+        <select
+          [(ngModel)]="statusFilter"
+          (change)="onFilterChange()"
+          class="input"
+        >
+          <option value="">All Statuses</option>
+          <option value="todo">To Do</option>
+          <option value="in-progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="flex-1 min-w-[150px]">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+        <select
+          [(ngModel)]="categoryFilter"
+          (change)="onFilterChange()"
+          class="input"
+        >
+          <option value="">All Categories</option>
+          <option value="Work">Work</option>
+          <option value="Personal">Personal</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <!-- Priority Filter -->
+      <div class="flex-1 min-w-[150px]">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Priority</label>
+        <select
+          [(ngModel)]="priorityFilter"
+          (change)="onFilterChange()"
+          class="input"
+        >
+          <option value="">All Priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+
+      <!-- Sort By -->
+      <div class="flex-1 min-w-[150px]">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Sort By</label>
+        <select
+          [(ngModel)]="sortBy"
+          (change)="onFilterChange()"
+          class="input"
+        >
+          <option *ngFor="let option of sortOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Sort Order -->
+      <div>
+        <button
+          (click)="toggleSortOrder()"
+          class="btn btn-secondary"
+          title="Toggle sort order"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              *ngIf="sortOrder === 'asc'"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
+            ></path>
+            <path
+              *ngIf="sortOrder === 'desc'"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Clear Filters -->
+      <div>
+        <button
+          (click)="clearFilters()"
+          class="btn btn-secondary"
+        >
+          Clear Filters
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Count -->
+  <div class="text-sm text-gray-600 dark:text-gray-400">
+    Showing {{ tasks.length }} task{{ tasks.length !== 1 ? 's' : '' }}
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="tasks.length === 0" class="card text-center py-12">
+    <svg class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+    </svg>
+    <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">No tasks found</h3>
+    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Get started by creating a new task.</p>
+  </div>
+
+  <!-- Task Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <app-task-card
+      *ngFor="let task of tasks"
+      [task]="task"
+      (taskUpdated)="onTaskUpdated($event)"
+      (taskDeleted)="onTaskDeleted($event)"
+    ></app-task-card>
+  </div>
+</div>
